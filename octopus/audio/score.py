@@ -53,6 +53,8 @@ Nn(0, 'pad_2_warm', D3, CUT['B'], .08, att=.4)
 Nn(T['female'], 'celesta', A4, .8, .16, .3)
 for k, m in enumerate([D3, F3, A3]): Nn(T['mate'] - .45 + k * BEAT / 2, 'pizzicato_strings', m, .3, .22, -.2)
 Nn(T['strangle'], 'timpani', D2, 1.6, .7); Nn(T['strangle'], 'brass_section', D3 - 12, .9, .38, att=.01); Nn(T['strangle'], 'string_ensemble_1', D3, 1.5, .25, att=.01)
+t = CUT['A2']; k = 0                      # chase ostinato: low 16ths, D / Eb rub
+while t < CUT['B'] - .05: Nn(t, 'cello', [D2 + 12, D2 + 13][k % 2], .1, .2, att=.003, rel=.06); t += BEAT / 4; k += 1
 # 2 sneaking: pizzicato walk on the beat (he creeps, freezes, backs off)
 walk = [D3, F3, A3, G3, F3, E3, D3, A2]
 t = CUT['B']; k = 0
@@ -102,6 +104,10 @@ mus = lp(mus, 11000)
 
 # ---------------- SFX on the same clock
 cue(sfx, 'cut_hit_punch', T['strangle'], .5); cue(sfx, 'whoosh_fast_tight', T['strangle'], .25)
+# the chase (continuous travelling shot): she bolts, he scrambles, her arm lunges right before the cut
+cue(sfx, 'whoosh_fast_heavy', CUT['A2'] + .08, .45, .3, f=2500); cue(sfx, 'whoosh_fast_whip', CUT['B'] - .18, .32, -.3)
+for k in range(8): cue(sfx, 'drip_bubble', CUT['A2'] + .1 + k * .17, .16, .4 - .1 * k)
+for k in range(9): cue(sfx, 'fit_hit_bamboo_tok', CUT['A2'] + .05 + k * .16, .12, -.2, f=1500, align='onset')   # his scrambling taps
 for tt in (CUT['C'] + .4, T['crack'] + .1): cue(sfx, 'whoosh_fast_sleeve', tt, .22, -.3, f=3000)
 cue(sfx, 'whoosh_fast_sleeve', T['stretches'] + .4, .3, .2, f=2500)                  # arm slides out
 for k in range(6): cue(sfx, 'drip_bubble', T['crack'] + .05 + k * .13, .2, -.2)

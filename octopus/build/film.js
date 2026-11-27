@@ -16,7 +16,8 @@ const T = {
 // shot boundaries (cuts land just before the word that motivates them)
 const CUT = { B: T.so - .06, C: T.hides - .08, D1: T.called - .2, D2: T.delivers - .1, D3: T.safe - .2, E: T.like - .1, F1: T.but - .08, F2: T.interested - .06,
   F3: T.and3 - .06, F4: T.grabbed - .04, G1: T.eight, G2: T.becomes - .1, H: T.and4 + (T.if2 - T.and4) * .3 + 1.2, I: T.thats - .1, J: T.you - .1 };
-CUT.H = W.find(w => w.t0 > T.meal).t0 - .08;                  // "And if he makes it out alive"
+CUT.H = W.find(w => w.t0 > T.meal).t0 - .08;
+CUT.A2 = wt('and') - .12;                                      // after the 'strangle' boom: the chase                  // "And if he makes it out alive"
 const ta = t => (t >= CUT.J ? t - DUR : t);                    // ambient clock: continuous across the loop seam
 
 let C, X, SC, SX, TMP, TX;
@@ -140,7 +141,7 @@ const CAM0 = [1985, 1215, 2.45], CAMV = [0, 0, .035];      // frame-0 framing + 
 
 const SHOTS = [
   // A: hook. Her eye turns to camera. SHE EATS HIM by 0.0 s, zoom punch on "strangle".
-  [0, CUT.B, (t) => {
+  [0, CUT.A2, (t) => {
     const punch = eout((t - T.strangle) / .14) * (t > T.strangle ? 1 : 0);
     const z = CAM0[2] + CAMV[2] * t + .55 * punch, cy = CAM0[1] - 20 * punch;
     const cam = camAt(CAM0[0], cy, z, t, [[T.strangle, 14, .45]]);
@@ -155,6 +156,30 @@ const SHOTS = [
     txt('SHE EATS', 540, 250, 132, '#FFFFFF', { sc: hk * pz, ls: 4 }); txt('HIM', 540, 390, 150, DANGER, { sc: hk * pz, ls: 6 });
     pill('FEMALE OCTOPUS', 540, 520, GOLD, 1);
     if (t > T.strangle) pill('SOME SPECIES', 540, 615, '#8FD3FF', clamp((t - T.strangle) / .2), 32);
+  }],
+  // A2: ONE continuous travelling shot. She bolts after him across the floor, he scrambles for his rock, camera tracks with them.
+  [CUT.A2, CUT.B, (t) => {
+    const D = CUT.B - CUT.A2, u = clamp((t - CUT.A2) / D), s = t - CUT.A2;
+    const mx = lerp(1420, 700, u), my = 1398 - 16 * Math.abs(Math.sin(s * 15));
+    const fx = lerp(1930, 865, .65 * u + .35 * eio(u)), fy = 1262 + 14 * Math.sin(s * 9);
+    const cam = camAt(lerp(1680, 800, u), 1300, 1.42, t, [[CUT.A2, 6, .3], [CUT.B - .25, 8, .25]]);
+    world(t, cam, { caust: .3, near: .8 }, ctx => {
+      // sand kicked up behind her
+      for (let i = 0; i < 9; i++) { const k = ((s * 3 + i / 9) % 1), x = lerp(1980, 865, Math.max(0, u - .12 * k)) + 120, y = FLOOR - 10 - 40 * k; ctx.fillStyle = `rgba(150,200,205,${.35 * (1 - k)})`; ctx.beginPath(); ctx.arc(x + 30 * Math.sin(i * 2.3), y, 14 + 40 * k, 0, TAU); ctx.fill(); }
+      const m = MAL({ x: mx, y: my, t, flip: -1, rot: -.35, yaw: .6, pose: 'swim', swimDir: 2.54, squeeze: .5 + .5 * Math.sin(s * 15), expr: 'scared' });
+      shadow(ctx, mx, FLOOR + 8, 90, 16); drawOcto(ctx, m);
+      const fo = FEM({ x: fx, y: fy, t: ta(t), flip: -1, rot: -.3, yaw: .55, pose: 'swim', swimDir: 2.6, squeeze: .35 + .35 * Math.sin(s * 9), expr: 'predator', dark: .9, pap: 1 });
+      const a = []; a[7] = { mode: 'reach', target: toLocal(fo, [mx + 15, my - 35]), p: sm(.45, 1, u), a0: -.4, wave: .05, speed: 6 }; fo.arms = a;
+      ctx.save(); ctx.globalAlpha = .18; drawOcto(ctx, Object.assign({}, fo, { x: fx + 70, alpha: .18 })); ctx.restore();     // speed ghost
+      shadow(ctx, fx, FLOOR + 8, 170, 26); drawOcto(ctx, fo);
+      bubbles(ctx, t, fx + 90, fy + 40, CUT.A2, 10, 41, 40, 1.4);
+    });
+    X.save(); X.globalCompositeOperation = 'screen';            // speed lines (world slides right as the camera travels left)
+    for (let i = 0; i < 14; i++) { const y = 200 + hash(i * 3) * 1500, x = ((hash(i * 7) * 1600 + s * 2600) % 1600) - 300, w = 120 + hash(i) * 260; X.strokeStyle = `rgba(200,245,255,${.12 + .1 * hash(i * 5)})`; X.lineWidth = 3; X.beginPath(); X.moveTo(x, y); X.lineTo(x + w, y); X.stroke(); }
+    X.restore();
+    CAPY = 1680;
+    txt('SHE EATS', 540, 250, 132, '#FFFFFF', { ls: 4 }); txt('HIM', 540, 390, 150, DANGER, { ls: 6 });
+    pill('FEMALE OCTOPUS', 540, 520, GOLD, 1); pill('SOME SPECIES', 540, 615, '#8FD3FF', 1, 32);
   }],
   // B: wide. He creeps toward her, hits her danger zone, freezes, backs off.
   [CUT.B, CUT.C, (t) => {

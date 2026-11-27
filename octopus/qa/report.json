@@ -20,6 +20,7 @@
       3.017,
       3.033,
       3.05,
+      3.45,
       4.933,
       6.533,
       9.867,
@@ -41,10 +42,10 @@
     ],
     "frozen": [],
     "flat": [],
-    "median_step": 0.631,
+    "median_step": 0.715,
     "loop": {
       "seam": 1.932,
-      "seam_vs_median": 3.06,
+      "seam_vs_median": 2.7,
       "duplicate": false,
       "speed_ratio": 0.92
     }
@@ -67,6 +68,7 @@
       0.0,
       0.0,
       0.0,
+      0.0,
       4.02,
       0.0
     ],
@@ -75,10 +77,10 @@
   },
   "audio": {
     "lufs": -14.3,
-    "true_peak": -1.3,
-    "loudest_at": 3.6,
+    "true_peak": -1.6,
+    "loudest_at": 24.25,
     "loudest_db": -6.5,
-    "p90_db": -10.2,
+    "p90_db": -10.3,
     "silence_threshold_db": -30.0,
     "silences": [],
     "silence_before_peak": false,
@@ -114,17 +116,17 @@
     {
       "level": "FAIL",
       "check": "loop seam",
-      "detail": "seam 1.932/255 = 3.06x median step (<=2, or <0.5/255), speed in/out ratio 0.92 (0.5-2)"
+      "detail": "seam 1.932/255 = 2.7x median step (<=2, or <0.5/255), speed in/out ratio 0.92 (0.5-2)"
     },
     {
       "level": "PASS",
       "check": "loudness",
-      "detail": "-14.3 LUFS (target -14.0 +/-1), true peak -1.3 dBTP (<= -1.0)"
+      "detail": "-14.3 LUFS (target -14.0 +/-1), true peak -1.6 dBTP (<= -1.0)"
     },
     {
       "level": "INFO",
       "check": "loudest moment",
-      "detail": "loudest 100 ms at 3.6 s (-6.5 dBFS); is this the payoff?"
+      "detail": "loudest 100 ms at 24.25 s (-6.5 dBFS); is this the payoff?"
     },
     {
       "level": "WARN",
