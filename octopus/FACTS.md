@@ -1,0 +1,13 @@
+# FACTS: every on-screen claim and its source
+
+| On screen | Claim | Source | Note |
+|---|---|---|---|
+| SHE EATS HIM / FEMALE OCTOPUS | Females of some octopus species strangle and eat males | Huffard & Bartick 2015, *Molluscan Research* (wild *Octopus cyanea*: female wrapped the male, constricted his funnel and mantle opening, carried him to her den), summarised in [Scientific American, Octopus Chronicles](https://blogs.scientificamerican.com/octopus-chronicles/female-octopus-strangles-mate-then-eats-him/) | Rare; documented, not typical |
+| SOME SPECIES | Not all octopuses do this | Same + [Sci Am: common octopus cannibalism filmed](https://blogs.scientificamerican.com/octopus-chronicles/first-common-octopus-cannibalism-filmed-in-the-wild/), [Popular Science: blue-lined octopus males use venom to avoid being eaten](https://www.popsci.com/science/blue-lined-octopus-sex/) | Shown at 3.0 s, first time the claim is made |
+| DANGER ZONE / SAFE DISTANCE | Males can mate at a distance, arm extended | [Wikipedia: Hectocotylus](https://en.wikipedia.org/wiki/Hectocotylus) ("contact can be at a distance"); [Sci Am](https://blogs.scientificamerican.com/octopus-chronicles/female-octopus-strangles-mate-then-eats-him/) (males of cannibalistic species tend to have long hectocotyli) | Distance exaggerated for the cartoon; no maximum distance found in sources |
+| HECTOCOTYLUS / MODIFIED 3RD RIGHT ARM | The male's mating arm is a modified arm, the right third in many species | [Wikipedia: Hectocotylus](https://en.wikipedia.org/wiki/Hectocotylus) | "Many species", not all (some use the left 3rd) |
+| NO SUCKERS AT THE TIP | Tip = ligula, suckerless spoon-like end | [Wikipedia: Hectocotylus](https://en.wikipedia.org/wiki/Hectocotylus) | |
+| SPERM PACKET | Sperm is transferred in spermatophores | [Wikipedia: Hectocotylus](https://en.wikipedia.org/wiki/Hectocotylus) | Drawn as a glowing capsule, cartoon-safe |
+| 8 ARMS | Octopuses have eight arms | basic anatomy | |
+| MONTHS LATER / MALES DIE AFTER MATING | Males die after mating (senescence), weeks to months later | [UChicago Medicine: final days of a mother octopus](https://www.uchicagomedicine.org/forefront/biological-sciences-articles/2018/september/the-grim-final-days-of-a-mother-octopus); [ScienceAlert](https://www.sciencealert.com/mother-octopus-senescence-death-after-mating-eggs-reproduction-rna-sequence-optic-gland) | Why males die is not well understood; I found no source with an exact male timeframe, so the label says "months later", not a number |
+| CENSORED BY INK, *burp*, pizza / chihuahua | Jokes, not claims | n/a | Ink in reality is an escape tool, not a censor |

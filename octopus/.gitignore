@@ -1,0 +1,8 @@
+# regenerable / large: FluidR3 samples (audio/cinema/fetch_soundfont.sh), stems, raw wav
+audio/sf/
+audio/cinema/bank/
+audio/out/
+audio/vo_raw.wav
+proof/z_*
+proof/thumb_*
+qa/blind/

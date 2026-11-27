@@ -1,0 +1,135 @@
+{
+  "file": "out/Octopus_Heist.mp4",
+  "info": {
+    "w": 1080,
+    "h": 1920,
+    "fps": 60.0,
+    "dur": 32.133333,
+    "vfr": false,
+    "avg_fps": 60.0,
+    "audio": true
+  },
+  "picture": {
+    "frame0": {
+      "mean": 60.0,
+      "contrast": 32.9
+    },
+    "flashes": [],
+    "pops": [],
+    "cuts": [
+      3.017,
+      3.033,
+      3.05,
+      4.933,
+      6.533,
+      9.867,
+      11.783,
+      12.983,
+      14.1,
+      19.133,
+      19.917,
+      20.817,
+      21.25,
+      22.367,
+      24.467,
+      25.583,
+      28.633,
+      29.417,
+      29.433,
+      29.45,
+      30.617
+    ],
+    "frozen": [],
+    "flat": [],
+    "median_step": 0.62,
+    "loop": {
+      "seam": 1.932,
+      "seam_vs_median": 3.12,
+      "duplicate": false,
+      "speed_ratio": 0.92
+    }
+  },
+  "cuts_vs_plan": {
+    "max_err_frames": 4.02,
+    "errors_frames": [
+      1.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      4.02,
+      0.0
+    ],
+    "missing": [],
+    "unplanned": []
+  },
+  "audio": {
+    "lufs": -14.3,
+    "true_peak": -1.3,
+    "loudest_at": 3.6,
+    "loudest_db": -6.5,
+    "p90_db": -10.2,
+    "silence_threshold_db": -30.0,
+    "silences": [],
+    "silence_before_peak": false,
+    "planned_silences": []
+  },
+  "texts": [],
+  "sheets": {
+    "beats": "qa/beats_sheet.jpg",
+    "phone": "qa/phone_sheet.jpg",
+    "hook": "qa/hook_sheet.jpg"
+  },
+  "checks": [
+    {
+      "level": "PASS",
+      "check": "frame 0",
+      "detail": "mean 60.0, contrast 32.9; still confirm it's a finished composition"
+    },
+    {
+      "level": "PASS",
+      "check": "single-frame flashes",
+      "detail": "none"
+    },
+    {
+      "level": "PASS",
+      "check": "pops",
+      "detail": "none"
+    },
+    {
+      "level": "FAIL",
+      "check": "cuts vs plan",
+      "detail": "max error 4.02 f; missing []; unplanned []"
+    },
+    {
+      "level": "FAIL",
+      "check": "loop seam",
+      "detail": "seam 1.932/255 = 3.12x median step (<=2, or <0.5/255), speed in/out ratio 0.92 (0.5-2)"
+    },
+    {
+      "level": "PASS",
+      "check": "loudness",
+      "detail": "-14.3 LUFS (target -14.0 +/-1), true peak -1.3 dBTP (<= -1.0)"
+    },
+    {
+      "level": "INFO",
+      "check": "loudest moment",
+      "detail": "loudest 100 ms at 3.6 s (-6.5 dBFS); is this the payoff?"
+    },
+    {
+      "level": "WARN",
+      "check": "silence before peak",
+      "detail": "silences >= 0.4 s below -30.0 dBFS: []"
+    }
+  ]
+}
