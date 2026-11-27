@@ -41,10 +41,10 @@
     ],
     "frozen": [],
     "flat": [],
-    "median_step": 0.62,
+    "median_step": 0.631,
     "loop": {
       "seam": 1.932,
-      "seam_vs_median": 3.12,
+      "seam_vs_median": 3.06,
       "duplicate": false,
       "speed_ratio": 0.92
     }
@@ -114,7 +114,7 @@
     {
       "level": "FAIL",
       "check": "loop seam",
-      "detail": "seam 1.932/255 = 3.12x median step (<=2, or <0.5/255), speed in/out ratio 0.92 (0.5-2)"
+      "detail": "seam 1.932/255 = 3.06x median step (<=2, or <0.5/255), speed in/out ratio 0.92 (0.5-2)"
     },
     {
       "level": "PASS",

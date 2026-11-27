@@ -68,14 +68,14 @@ const MAL = (o) => Object.assign({ kind: 'M', s: .62, yaw: .6, flip: 1, pap: .3 
 function oct(ctx, o, sh = true) { if (sh) shadow(ctx, o.x, FLOOR + 8, 170 * o.s, 26 * o.s, .5); return drawOcto(ctx, o); }
 function blinkAt(t, list) { let b = 0; for (const t0 of list) { const u = (t - t0) / .16; if (u > 0 && u < 1) b = Math.max(b, Math.sin(u * Math.PI)); } return b; }
 const HECTO = 7;     // ring index of the male's hectocotylus (drawn on the visible side)
-function hectoSpec(p, target, extra = {}) { return Object.assign({ mode: 'reach', target, p, a0: -.1, approach: .05, sag: 60, wave: .03, speed: 3.5, hecto: true, restL: 4.2, w: 2.0 }, extra); }
+function hectoSpec(p, target, extra = {}) { return Object.assign({ mode: 'reach', target, p, a0: .55, approach: .02, sag: 25, wave: .03, speed: 3.5, hecto: true, restL: 4.2, w: 2.0 }, extra); }
 const TIPW = [1740, 1466];      // where the hectocotylus tip ends up, near her
 
 // male hidden in the crack: body clipped to the crack, the long arm free on the floor
 function maleInCrack(ctx, t, p, extra = {}) {
   const o = MAL(Object.assign({ x: 612, y: 1340, flat: 1, rot: -.12, yaw: .9, t, pose: 'tuck', expr: 'nervous' }, extra));
   const arms = []; arms[HECTO] = hectoSpec(p, toLocal(o, extra.tip || TIPW), extra.hs || {}); o.arms = arms;
-  ctx.save(); smooth(ctx, ROCK.crack); ctx.rect(MOUTH[0] - 4, MOUTH[1] - 70, 3000, 200); ctx.clip('nonzero');
+  ctx.save(); smooth(ctx, ROCK.crack); ctx.rect(668, 900, 3000, 700); ctx.clip('nonzero');
   const r = drawOcto(ctx, o); ctx.restore();
   return { o, r };
 }
