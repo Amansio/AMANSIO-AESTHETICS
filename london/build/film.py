@@ -490,9 +490,25 @@ def _simulate():
         out.append([tuple(q) for q in rd.p])
     return out, ev
 SIM, SIM_EV = _simulate()
-def sim_at(t):
-    f = (t - T_SIM) * SIM_HZ; i = int(clamp(f, 0, len(SIM) - 2)); u = clamp(f - i)
+LAND = SIM_EV.get("land", T_LAND); SETTLE = .6
+def _raw(t):
+    fr = (min(t, DUR) - T_SIM) * SIM_HZ; i = int(clamp(fr, 0, len(SIM) - 2)); u = clamp(fr - i)
     return [(lerp(a[0], b[0], u), lerp(a[1], b[1], u)) for a, b in zip(SIM[i], SIM[i + 1])]
+def _rest():
+    """relaxed prone rest pose on the pavement, built where the body actually landed"""
+    P = _raw(LAND + .25); s = SH; sg = 1 if P[RD.NECK][0] > P[RD.PELV][0] else -1; px = P[RD.PELV][0]
+    R = [None] * 11
+    R[RD.PELV] = (px, GY - 52 * s); R[RD.NECK] = (px + sg * 318 * s, GY - 46 * s); R[RD.HEAD] = (R[RD.NECK][0] + sg * 126 * s, GY - 64 * s)
+    R[RD.KN_N] = (px - sg * 228 * s, GY - 26 * s); R[RD.AN_N] = (R[RD.KN_N][0] - sg * 218 * s, GY - 24 * s)
+    R[RD.KN_F] = (px - sg * 215 * s, GY - 30 * s); R[RD.AN_F] = (R[RD.KN_F][0] - sg * 190 * s, GY - 110 * s)      # one calf resting a bit raised
+    R[RD.EL_N] = (R[RD.NECK][0] + sg * 140 * s, GY - 26 * s); R[RD.HA_N] = (R[RD.EL_N][0] + sg * 120 * s, GY - 40 * s)   # arm past the head
+    R[RD.EL_F] = (R[RD.NECK][0] - sg * 148 * s, GY - 24 * s); R[RD.HA_F] = (R[RD.EL_F][0] - sg * 136 * s, GY - 22 * s)   # arm along the body
+    return R
+REST = _rest()
+def sim_at(t):
+    if t <= LAND: return _raw(t)
+    u = e_io((t - LAND) / SETTLE)                                  # impact bounce, then settles into the rest pose
+    return [(lerp(a[0], b[0], u), lerp(a[1], b[1], u)) for a, b in zip(_raw(min(t, LAND + SETTLE)), REST)]
 def hero_state(t):
     """keyframed until the knees buckle, then the ragdoll drives the whole rig (legs FK, hands IK, head tilt, body rotation)"""
     if t < T_SIM: 

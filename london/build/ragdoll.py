@@ -76,7 +76,9 @@ class Ragdoll:
             for i, q in enumerate(self.p):                  # ground with friction
                 y0 = self.g - RAD[i] * self.s
                 if q[1] > y0:
-                    q[1] = y0; o = self.o[i]; o[0] = q[0] - (q[0] - o[0]) * .3; o[1] = max(o[1], y0 - (y0 - o[1]) * .0)
+                    q[1] = y0; o = self.o[i]; vx = q[0] - o[0]
+                    o[0] = q[0] if abs(vx) < 1.2 * self.s else q[0] - vx * .3     # static friction: resting parts don't creep
+                    o[1] = max(o[1], y0)
                     self.contact[i] = True
                 elif it == 0: self.contact[i] = False
     def step(self, dt, musc, grav=2600.):
