@@ -8,7 +8,7 @@ os.makedirs(out, exist_ok=True)
 N = int(round(film.DUR * fps)); r = R(1080, 1920, film.layer_files(), scale=sc); black = None
 for i in range(k, N, n):
     t = i / fps; p = f"{out}/{i:05d}.jpg"
-    if t >= film.T_CUT:
+    if False:
         if black is None: Image.new("RGB", (int(1080 * sc), int(1920 * sc))).save(f"{out}/black_{k}.jpg", quality=95); black = f"{out}/black_{k}.jpg"
         shutil.copy(black, p); continue
     for attempt in range(3):

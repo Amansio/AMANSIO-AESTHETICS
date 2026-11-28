@@ -109,14 +109,20 @@ segs = np.zeros_like(amb); hop = SR // 10                    # time-varying low-
 for i in range(0, N, hop):
     f = cut[min(i, N - 1)]; blk = slice(max(0, i - 2048), min(N, i + hop))
     y = lp(amb[:, blk], f); segs[:, i:i + hop] = y[:, (i - blk.start):(i - blk.start) + hop][:, :segs[:, i:i + hop].shape[1]]
+amb0 = amb.copy()
 amb = segs * np.interp(tb, [0, T["thirsty"], F.T_NET0, F.T_NET1, DUR], [1, .8, .25, .25, .35])
 # ---------- mix: VO on top, music ducked, total silence after the hard cut except the last word
 vo = wav(f"{HERE}/vo.wav") * .9; vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
 e = np.sqrt(np.convolve(vo ** 2, np.ones(SR // 20) / (SR // 20), 'same')); e = np.convolve(e, np.ones(SR // 8) / (SR // 8), 'same')
 duck = 1 - .55 * np.clip(e / (np.percentile(e[e > 1e-4], 70) + 1e-9), 0, 1)
-bed = mus * duck * .7 + sfx + amb
-c0 = int(F.T_CUT * SR); bed[:, c0:] = 0                      # hard cut: silence (VO 'stop' only)
+# speech first: music -10 dB, the whole bed ducked 9 dB under the voice (impacts live in the VO gaps)
+duck2 = 1 - .65 * np.clip(e / (np.percentile(e[e > 1e-4], 70) + 1e-9), 0, 1)
+bed = (mus * duck * .32 + sfx * .5 + amb * .5) * duck2
+c0 = int(F.T_CUT * SR); bed[:, c0:] = 0                      # after the last word: only the street comes back (loop seam = start ambience)
+n_ = N - c0; rain_back = amb0[:, :n_] * .5 * np.linspace(0, 1, n_) ** 1.5; bed[:, c0:] += rain_back
 mix = np.vstack([vo, vo]) + bed
+for nm, st in (("stem_vo", np.vstack([vo, vo])), ("stem_music", mus * duck * .32 * duck2), ("stem_sfx", sfx * .5 * duck2), ("stem_amb", amb * .5 * duck2), ("stem_bed", bed)):
+    sf.write(f"{HERE}/../out/{nm}.wav", st[:, :int(DUR * SR)].T, SR)
 mix = mix[:, :int(DUR * SR)]; mix = mix / np.max(np.abs(mix)) * .7
 os.makedirs(f"{HERE}/../out", exist_ok=True); sf.write(f"{HERE}/../out/premix.wav", mix.T, SR)
 s_ = (sfx + mus)[:, :c0].mean(0); w = SR // 10; r = np.sqrt(np.convolve(s_ ** 2, np.ones(w) / w, 'same'))

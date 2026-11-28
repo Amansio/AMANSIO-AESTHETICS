@@ -27,8 +27,8 @@ JOINTS = {
     "neck":   ((PELV, NECK), NECK, HEAD, -60, 40),       # 0 = head in line with the torso, negative = bowed forward
     "sho_n":  ((NECK, PELV), NECK, EL_N, -70, 179),
     "sho_f":  ((NECK, PELV), NECK, EL_F, -70, 179),
-    "elb_n":  ((NECK, EL_N), EL_N, HA_N, 0, 150),
-    "elb_f":  ((NECK, EL_F), EL_F, HA_F, 0, 150),
+    "elb_n":  ((NECK, EL_N), EL_N, HA_N, -150, 150),   # 2D projection of a 3D elbow: bends either way on screen
+    "elb_f":  ((NECK, EL_F), EL_F, HA_F, -150, 150),
 }
 
 def rot_about(p, c, d):
