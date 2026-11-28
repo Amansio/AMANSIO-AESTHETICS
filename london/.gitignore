@@ -1,0 +1,13 @@
+frames/
+out/
+proof/
+audio/*.wav
+audio/*.mp3
+frames_prev/
+boy/
+layers/
+build/__pycache__/
+build/boyrig/__pycache__/
+audio/sfx/
+audio/*.json
+!audio/words.json
