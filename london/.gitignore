@@ -11,3 +11,4 @@ build/boyrig/__pycache__/
 audio/sfx/
 audio/*.json
 !audio/words.json
+frames_final/

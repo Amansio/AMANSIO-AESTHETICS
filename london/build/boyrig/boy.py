@@ -53,6 +53,12 @@ def backhead(p):
             '<path d="M-10,-968 Q0,-984 12,-966 Q0,-950 -10,-968Z" fill="#B0281F" stroke="#6A1410" stroke-width="2.5"/>'
             '<path d="M0,-962 Q-14,-930 -22,-896 Q-6,-910 2,-930 Q10,-906 22,-892 Q16,-930 4,-962Z" fill="#B0281F" stroke="#6A1410" stroke-width="2.5"/>')
 
+def beanie():
+    return ('<path d="M-74,-950 Q-80,-1060 0,-1066 Q80,-1060 74,-950 Z" fill="#2E6A4A" stroke="#0E2A1C" stroke-width="4"/>'
+            '<path d="M-78,-958 L78,-958 L76,-930 L-76,-930Z" fill="#245A3C" stroke="#0E2A1C" stroke-width="4"/><circle cx="0" cy="-1068" r="16" fill="#E8E2D0" stroke="#0E2A1C" stroke-width="3"/>')
+def glasses():
+    return ''.join(f'<circle cx="{ex}" cy="-914" r="20" fill="#AEE0FF" fill-opacity=".18" stroke="#1A1A22" stroke-width="5"/>' for ex in (-28, 26)) + '<path d="M-8,-916 Q0,-922 6,-916" stroke="#1A1A22" stroke-width="5" fill="none"/>'
+
 def balaclava(p):
     """black knit ski mask: covers head and neck, one eye slit, knit ribs"""
     o = ('<path d="M-78,-900 Q-90,-1060 0,-1066 Q90,-1060 80,-900 Q78,-846 52,-812 L56,-780 L-56,-780 L-52,-812 Q-78,-846 -78,-900Z" fill="#17171E" stroke="#050508" stroke-width="4"/>'
@@ -150,7 +156,7 @@ def boy(p):
     zx = op + 6
     S(f'<rect x="{zx-5:.0f}" y="{-700-30*bl:.0f}" width="10" height="26" rx="4" fill="#D8D8E0" stroke="#2A2A30" stroke-width="2" transform="rotate({8*math.sin(p["t"]*5):.1f} {zx:.0f} {-700-30*bl:.0f})"/>')   # zip pull swings
     S('<path d="M-24,-836 L-26,-796 Q0,-786 26,-796 L24,-836Z" fill="url(#skinR)"/>')
-    S(f'<g transform="scale({1/qs:.4f} 1) rotate({p["tilt"]:.2f} 0 -830) translate(0 -830) scale(1.14) translate(0 830)">{backhead(p) if p.get("backhead") else boy_face(p)}{balaclava(p) if p.get("mask") else ""}'
+    S(f'<g transform="scale({1/qs:.4f} 1) rotate({p["tilt"]:.2f} 0 -830) translate(0 -830) scale(1.14) translate(0 830)">{backhead(p) if p.get("backhead") else boy_face(p)}{balaclava(p) if p.get("mask") else ""}{beanie() if p.get("beanie") else ""}{glasses() if p.get("glasses") else ""}'
       '<path d="M-62,-920 Q-66,-1000 0,-1006 Q66,-1000 64,-920 Q62,-866 36,-830 Q10,-806 -16,-812 Q-50,-830 -62,-880Z" fill="url(#sh3d)" opacity=".35"/>'
       '<path d="M-62,-920 Q-66,-1000 0,-1006 Q66,-1000 64,-920 Q62,-866 36,-830 Q10,-806 -16,-812 Q-50,-830 -62,-880Z" fill="url(#hl3d)" opacity=".45"/>'
       '<path d="M-40,-1010 Q-10,-1036 30,-1020" stroke="#7A5038" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/></g>')

@@ -195,7 +195,9 @@ def walker(t, x0, v, outfit, seed):
     """background passer-by: same rig, smaller, different clothes; walks left and ignores you"""
     x = x0 + v * t; g = stride(-(v * t) / SP + seed * 200)
     p = dict(g, expr="neutral", t=t, look=.5)
-    svg = recolor(boy(p), [("url(#jacket)", f"url(#jacket{outfit})"), ("#B82620", "#33506A" if outfit == "P1" else "#6A5A2A"), ("#8A1616", "#2A3A50" if outfit == "P1" else "#5A4A22")])
+    p.update(beanie=outfit == "P1", glasses=outfit == "P2")
+    svg = recolor(boy(p), [("url(#jacket)", f"url(#jacket{outfit})"), ("#B82620", "#33506A" if outfit == "P1" else "#6A5A2A"), ("#8A1616", "#2A3A50" if outfit == "P1" else "#5A4A22"),
+                           ("url(#skinR)", f"url(#skin{outfit})"), ("#3A2214", "#141012" if outfit == "P1" else "#C89A4A"), ("#E2AE88", "#8A5A3A" if outfit == "P1" else "#F2D2B8")])
     return f'<ellipse cx="{x:.1f}" cy="{GY-70+4:.1f}" rx="80" ry="12" fill="#05030C" opacity=".4"/><g transform="translate({x:.1f} {GY-70:.1f}) scale({-SP} {SP})">{svg}</g>'
 def attacker(t):
     """masked attacker: same proportions/rig as the boy, different clothes. Rushes in, a jab hidden by the flash, keeps walking. No blade, no wound."""
@@ -210,9 +212,11 @@ def attacker(t):
     if j > .02: p["handL"] = ik2((80, -790), (lerp(150, 330, j), lerp(-560, -600, j)), 150, 140, bend=1)
     p["lean"] = -6 * j + g.get("lean", 0)
     svg = recolor(boy(p), ATT)
-    sh = f'<ellipse cx="{x*.8+120:.1f}" cy="760" rx="150" ry="400" fill="#05020A" opacity="{.45*clamp(1-abs(t-T["stab"])/2):.2f}"/>'
+    sh = ""
     return f'<ellipse cx="{x:.1f}" cy="{GY+36:.1f}" rx="120" ry="20" fill="#05030C" opacity=".5"/><g transform="translate({x:.1f} {GY+30:.1f}) scale({SA})">{svg}</g>', sh
 CAST_DEFS = BOY_DEFS + (
+ '<radialGradient id="skinP1" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#9A6A48"/><stop offset=".7" stop-color="#7A4E32"/><stop offset="1" stop-color="#5A3622"/></radialGradient>'
+ '<radialGradient id="skinP2" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFE2CC"/><stop offset=".7" stop-color="#F2C8A8"/><stop offset="1" stop-color="#D8A888"/></radialGradient>' 
  '<radialGradient id="hl3d" cx=".32" cy=".22" r=".6"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".14"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>'
  '<radialGradient id="sh3d" cx=".78" cy=".8" r=".8"><stop offset="0" stop-color="#0A0830" stop-opacity=".6"/><stop offset=".6" stop-color="#0A0830" stop-opacity=".2"/><stop offset="1" stop-color="#0A0830" stop-opacity="0"/></radialGradient>'
  '<radialGradient id="aoG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#05102A" stop-opacity=".55"/><stop offset="1" stop-color="#05102A" stop-opacity="0"/></radialGradient>'
@@ -250,16 +254,14 @@ def cam_base(t, st):
          (T["exhausted"] - WC, (hx, hy + 30, 3.05, -2)), (T["exhausted"], (C[0] + 120, GY - 330, 1.35, 0)), # WIDE: the fall
          (T["sleep"] - .1, (C[0] + 100, GY - 300, 1.5, 2)), (T_EYE_IN - .02, (eye[0], eye[1] + 30, 2.0, 1))]
     if t < T_EYE_IN: return keys(K, t)
-    if t < T_NET0:
-        u = e_in((t - T_EYE_IN) / (T_NET0 - T_EYE_IN))
-        return (eye[0], lerp(eye[1] + 30, eye[1], u), 2.0 * (16 / 2.0) ** u, 1 - u)
-    if t < T_EYE_OUT: return (eye[0], eye[1], 14, 0)
+    if t < T_EYE_OUT:                                                 # slow push on the face, then a straight cut to the brain
+        u = e_io((t - T_EYE_IN) / (T_NET0 - T_EYE_IN)); return (eye[0], eye[1] + 20, lerp(2.4, 3.4, u), 0)
     if t < T_CUT:
         u = e_io((t - T_EYE_OUT) / (T_CUT - T_EYE_OUT))
-        z = 7.0 * (0.85 / 7.0) ** e_out((t - T_EYE_OUT) / (T_CUT - T_EYE_OUT))
+        z = 3.4 * (0.85 / 3.4) ** e_out((t - T_EYE_OUT) / (T_CUT - T_EYE_OUT))
         return (lerp(eye[0], C[0], u), lerp(eye[1], GY - 300, u), z, lerp(0, -3, u))
-    u = e_in((t - T_CUT) / .35)                                       # tilt down into the wet pavement (loop seam)
-    return (C[0], lerp(GY - 300, GY + 420, u), lerp(.85, 2.4, u), -3 * (1 - u))
+    u = e_in(clamp((t - T_CUT) / .42))                                # loop: whip-pan back to the opening framing (motion-blurred)
+    return (lerp(C[0], hero_x(0) + 70, u), lerp(GY - 300, 930, u), lerp(.85, 1.12, u), lerp(-3, 0, u))
 def shake(t):
     sx = sy = 0.
     for te, a, d in ((T["stab"], 26, .5), (T["pounding"], 5, .3)):
@@ -294,20 +296,22 @@ def rain(t, c, depth, n, ln, wdt, op, seed, v):
     return f'<g stroke="#C9D6FF" stroke-width="{wdt}" opacity="{op}" stroke-linecap="round">{s}</g>'
 
 # ---- look evolution: vivid -> desaturated cold -> near monochrome
-def sat(t): return keys([(0, 1.18), (T["blood"], 1.1), (T["cold"] + .5, .78), (T["blur"], .62), (T["thirsty"], .45), (T["sleep"], .32), (T_EYE_OUT, .2), (T_CUT, .06)], t)
-def blur(t): return keys([(0, 0), (T["blur"] - .2, 0), (T["blur"] + .3, 3.2), (T["blur"] + 1.0, 1.6), (T["awake"], 3.4), (T["difficult"] + .6, 1.8), (T["sleep"], 2.6), (T_EYE_IN, 0), (T_EYE_OUT + .5, 0), (T_CUT, 2.0)], t)
-def vig(t): return keys([(0, .62), (T["blood"], .55), (T["blur"], .42), (T["sleep"], .32), (T_EYE_OUT, .36), (T_CUT, .2)], t)
+def sat(t): return keys([(0, 1.18), (T["blood"], 1.1), (T["cold"] + .5, .78), (T["blur"], .62), (T["thirsty"], .45), (T["sleep"], .32), (T_EYE_OUT, .2), (T_CUT, .06), (T_CUT + .42, 1.18)], t)
+def blur(t): return keys([(0, 0), (T["blur"] - .2, 0), (T["blur"] + .3, 3.2), (T["blur"] + 1.0, 1.6), (T["awake"], 3.4), (T["difficult"] + .6, 1.8), (T["sleep"], 2.6), (T_EYE_IN, 0), (T_EYE_OUT + .5, 0), (T_CUT, 2.0), (T_CUT + .42, 0)], t)
+def vig(t): return keys([(0, .62), (T["blood"], .55), (T["blur"], .42), (T["sleep"], .32), (T_EYE_OUT, .36), (T_CUT, .2), (T_CUT + .42, .62)], t)
 
 def network(t):
     """inside the head: geometric brain + neuron network; nodes go dark as oxygen runs out (stylized, SCHEMATIC)"""
     R_ = rnd(9); s = ""
-    o = e_io((t - T_NET0) / .35) * (1 - e_io((t - (T_NET1 - .25)) / .3))
-    if o <= 0: return ""
+    if not T_NET0 <= t < T_EYE_OUT: return ""                     # hard cut in, hard cut out
+    o = 1.0
     nodes = []
     while len(nodes) < 64:
         x, y = R_.uniform(-330, 330), R_.uniform(-250, 250)
         if (x / 340) ** 2 + (y / 260) ** 2 < 1 and abs(x) > 14: nodes.append((540 + x, 900 + y, R_.random()))
-    s += f'<rect width="1080" height="1920" fill="#060A1C"/>'
+    s += f'<rect width="1080" height="1920" fill="#060A1C"/><circle cx="540" cy="900" r="560" fill="url(#brainGlow)"/>'
+    s += ('<path d="M250,1180 Q200,980 240,800 Q300,520 560,470 Q820,470 900,700 Q930,800 890,860 L940,960 Q900,990 880,1000 L890,1060 Q870,1090 850,1100 '
+          'Q860,1160 800,1170 L700,1170 Q680,1250 690,1330" fill="none" stroke="#3A5A8A" stroke-width="10" stroke-linecap="round" opacity=".8"/>')   # head profile (facing right)
     s += '<path d="M540,640 C380,600 220,700 210,860 C200,1000 300,1120 430,1150 C470,1160 510,1140 540,1120 C570,1140 610,1160 650,1150 C780,1120 880,1000 870,860 C860,700 700,600 540,640Z" fill="#0E1A3A" stroke="#3DE8FF" stroke-width="4" opacity=".7"/>'
     s += '<path d="M540,650 L540,1120" stroke="#3DE8FF" stroke-width="3" opacity=".4"/>'
     for k in range(5): s += f'<path d="M{300+k*10},{760+k*60} Q{420},{720+k*70} 530,{780+k*55}" stroke="#2A6A9A" stroke-width="3" fill="none" opacity=".5"/><path d="M{780-k*10},{760+k*60} Q{660},{720+k*70} 550,{780+k*55}" stroke="#2A6A9A" stroke-width="3" fill="none" opacity=".5"/>'
@@ -371,14 +375,15 @@ def caption(t):
     return (f'<g transform="translate(540 {1520+dy:.1f}) scale({sc:.3f})" opacity="{op:.2f}"{flt}><text font-family="Poppins" font-weight="700" font-size="{fs}" text-anchor="middle" fill="#000" opacity=".45" transform="translate(5 7)">{txt}</text>'
             f'<text font-family="Poppins" font-weight="700" font-size="{fs}" text-anchor="middle" fill="{col}" stroke="#0A0612" stroke-width="13" stroke-linejoin="round" style="paint-order:stroke">{txt}</text></g>'), fb
 def hook(t):
-    o = max(1 - e_io((t - 2.2) / .35), e_io((t - (DUR - .3)) / .25))
+    o = 1 - e_io((t - 2.2) / .35)
     if o <= 0: return ""
     s = f'<g opacity="{o:.2f}">'
     for i, line in enumerate(("WHAT BLEEDING OUT", "FEELS LIKE")):
         s += f'<text x="540" y="{250+i*100}" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="86" fill="{"#FFFFFF" if i == 0 else "#FF3B3B"}" stroke="#0A0612" stroke-width="14" stroke-linejoin="round" style="paint-order:stroke">{line}</text>'
     return s + "</g>"
 
-GRAD = ('<linearGradient id="hoodG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C85410"/><stop offset=".45" stop-color="#FF7A1A"/><stop offset=".8" stop-color="#FF9A3E"/><stop offset="1" stop-color="#FFC27A"/></linearGradient>'
+GRAD = ('<radialGradient id="brainGlow"><stop offset="0" stop-color="#1E4A8A" stop-opacity=".55"/><stop offset="1" stop-color="#060A1C" stop-opacity="0"/></radialGradient>'
+        '<linearGradient id="hoodG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C85410"/><stop offset=".45" stop-color="#FF7A1A"/><stop offset=".8" stop-color="#FF9A3E"/><stop offset="1" stop-color="#FFC27A"/></linearGradient>'
         '<linearGradient id="rimG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3DE8FF" stop-opacity=".55"/><stop offset=".12" stop-color="#3DE8FF" stop-opacity="0"/><stop offset="1" stop-color="#3DE8FF" stop-opacity="0"/></linearGradient>'
         '<radialGradient id="skinG" cx=".65" cy=".35" r=".8"><stop offset="0" stop-color="#F4C49A"/><stop offset=".6" stop-color="#D99A6C"/><stop offset="1" stop-color="#A86A44"/></radialGradient>'
         '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140E3A"/><stop offset=".6" stop-color="#2E2272"/><stop offset="1" stop-color="#4A2E86"/></linearGradient>'
@@ -388,6 +393,7 @@ GRAD = ('<linearGradient id="hoodG" x1="0" y1="0" x2="1" y2="0"><stop offset="0"
         '<filter id="capblur"><feGaussianBlur stdDeviation="4"/></filter>')
 
 def frame(t):
+    kend = e_in(clamp((t - T_CUT) / .42))                              # loop: the look returns to the opening state
     st = hero_state(t); c = cam(t, st)
     c2 = cam(t + 1 / FPS, st); vx = (c2[0] - c[0]) * c[2]; vy = (c2[1] - c[1]) * c[2]
     mbx, mby = min(45, abs(vx) * .5), min(30, abs(vy) * .5)
@@ -405,41 +411,44 @@ def frame(t):
     b = blur(t); s_ = sat(t)
     defs = PUD_DEFS + PIX + CAST_DEFS + GRAD.replace('offset="VG"', f'offset="{vig(t):.3f}"')
     defs += '<filter id="attb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9 4"/></filter>'
-    defs += (f'<filter id="look" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="{b+mbx:.2f} {b+mby:.2f}" edgeMode="duplicate"/>'
-             f'<feColorMatrix type="saturate" values="{s_:.3f}"/></filter>')
-    defs += f'<filter id="edge" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="16" edgeMode="duplicate"/><feColorMatrix type="saturate" values="{s_:.3f}"/></filter>'
-    defs += '<mask id="em"><rect width="1080" height="1920" fill="url(#edgeM)"/></mask>'
-    defs += f'<g id="W"><rect width="1080" height="1920" fill="url(#sky)"/>{world}</g>'
-    body = '<use href="#W" filter="url(#look)"/>'
-    mzd, mzb = mosaic(t, c); defs += mzd; body += mzb
-    edge = e_io((t - T["cold"]) / 2) * (1 - e_io((t - T_EYE_IN) / .4)) + e_io((t - T_EYE_OUT) / 2) * .6
-    if edge > .02: body += f'<g mask="url(#em)" opacity="{clamp(edge):.2f}"><use href="#W" filter="url(#edge)"/></g>'
-    dv = e_io((t - T["thirsty"]) / 1.0) * (1 - e_io((t - T_EYE_IN) / .3))     # double vision + trailing ghosts
+    # ONE filter graph (render optimizer): the world is blurred once; soft edges and double-vision ghosts are built from that result
+    edge = (e_io((t - T["cold"]) / 2) * (1 - e_io((t - T_EYE_IN) / .4)) + e_io((t - T_EYE_OUT) / 2) * .6) * (1 - kend)
+    dv = e_io((t - T["thirsty"]) / 1.0) * (1 - e_io((t - T_EYE_IN) / .3))
+    bx, by = b + mbx, b + mby
+    g = (f'<feGaussianBlur in="SourceGraphic" stdDeviation="{bx:.2f} {by:.2f}" edgeMode="duplicate" result="b0"/>' if max(bx, by) > .05 else "")
+    g += f'<feColorMatrix in="{"b0" if g else "SourceGraphic"}" type="saturate" values="{s_:.3f}" result="A"/>'
+    merge = '<feMergeNode in="A"/>'
+    if edge > .02:
+        eb = math.sqrt(max(1., 256 - b * b))
+        g += (f'<feGaussianBlur in="A" stdDeviation="{eb:.2f}" edgeMode="duplicate" result="eb"/><feFlood x="280" y="400" width="520" height="860" flood-color="#fff" result="fl"/><feGaussianBlur in="fl" stdDeviation="220" result="flb"/>'
+              f'<feComponentTransfer in="flb" result="mk"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feComposite in="eb" in2="mk" operator="in" result="e1"/>'
+              f'<feComponentTransfer in="e1" result="E"><feFuncA type="linear" slope="{clamp(edge):.3f}"/></feComponentTransfer>')
+        merge += '<feMergeNode in="E"/>'
     if dv > .02:
         for k, (dx, op) in enumerate(((22, .32), (44, .16))):
             ox = dx * math.sin(t * 1.4 + k) * dv; oy = dx * .3 * math.cos(t * 1.1) * dv
-            body += f'<use href="#W" filter="url(#look)" transform="translate({ox:.1f} {oy:.1f})" opacity="{op*dv:.2f}"/>'
-    ov = '<rect width="1080" height="1920" fill="url(#warm)" style="mix-blend-mode:soft-light" opacity="{:.2f}"/>'.format(1 - e_io((t - T["blood"]) / 6) * .8)
-    cold = e_io((t - T["blood"]) / 6)
+            g += f'<feOffset in="A" dx="{ox:.1f}" dy="{oy:.1f}" result="o{k}"/><feComponentTransfer in="o{k}" result="G{k}"><feFuncA type="linear" slope="{op*dv:.3f}"/></feComponentTransfer>'
+            merge += f'<feMergeNode in="G{k}"/>'
+    defs += f'<filter id="look" x="0" y="0" width="1080" height="1920" filterUnits="userSpaceOnUse">{g}<feMerge>{merge}</feMerge></filter>'
+    defs += '<rect id="edgeMR" width="1080" height="1920" fill="url(#edgeM)"/>'
+    defs += f'<g id="W"><rect width="1080" height="1920" fill="url(#sky)"/>{world}</g>'
+    body = '<use href="#W" filter="url(#look)"/>'
+    mzd, mzb = mosaic(t, c); defs += mzd; body += mzb             # censor on top of everything (ghosts never show the wound)
+    ov = '<rect width="1080" height="1920" fill="url(#warm)" style="mix-blend-mode:soft-light" opacity="{:.2f}"/>'.format(1 - e_io((t - T["blood"]) / 6) * .8 * (1 - kend))
+    cold = e_io((t - T["blood"]) / 6) * (1 - kend)
     if cold > .01: ov += f'<rect width="1080" height="1920" fill="#4A6AA8" style="mix-blend-mode:soft-light" opacity="{.55*cold:.2f}"/>'
     if T["but"] < t < T_CUT:                         # very far siren light on the wall (approaches, never arrives)
         k = e_io((t - T["organs"]) / 3) * .5 * (.5 + .5 * math.sin(t * 9))
         if k > .01: ov += f'<rect width="1080" height="1920" fill="#2A5AFF" style="mix-blend-mode:screen" opacity="{k*.25:.2f}"/>'
     ov += '<rect width="1080" height="1920" fill="url(#vg)"/>'
     # eye -> pupil -> network (match cut by shape) and back
-    if T_NET0 - .3 < t < T_NET0 + .2:
-        r_ = 1300 * e_in((t - (T_NET0 - .3)) / .35); ov += f'<circle cx="540" cy="960" r="{r_:.0f}" fill="#060A1C"/>'
     ov += network(t)
-    if T_NET1 - .1 < t < T_EYE_OUT + .4:
-        u = clamp((t - (T_NET1 - .1)) / (T_EYE_OUT + .4 - (T_NET1 - .1)))
-        r_ = 1300 * (1 - e_out(u)); ov += f'<rect width="1080" height="1920" fill="#060A1C" opacity="{1-e_io((u-.6)/.4):.2f}" mask="url(#irisM)"/>'
-        defs += f'<mask id="irisM"><rect width="1080" height="1920" fill="#fff"/><circle cx="540" cy="960" r="{(1-r_/1300)*1300:.0f}" fill="#000"/></mask>'
     if 0 <= t - T["stab"] < .12: ov += f'<rect width="1080" height="1920" fill="#FFF6F0" opacity="{.85*(1-(t-T["stab"])/.12):.2f}"/>'
     ov += hud(t) + explainers(t)
     cap = caption(t)
     if cap: ov += cap[0]
     ov += puddle(t) + hook(t)
-    bri = 1 - e_io((t - T["fail"]) / 2) * .35
+    bri = 1 - e_io((t - T["fail"]) / 2) * .35 * (1 - kend)
     if bri < .99: ov += f'<rect width="1080" height="1920" fill="#000" opacity="{1-bri:.2f}"/>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><defs>{defs}</defs>'
             f'<rect width="1080" height="1920" fill="#140E3A"/>{body}{ov}</svg>')
@@ -480,7 +489,7 @@ def muscles(t):
                 "sho_n": (28, .3), "elb_n": (125, .4), "sho_f": (45, .22), "elb_f": (20, .2)}
     d = t - T_F0               # gone: tips forward as one tired mass (some tone left), arms half-reach, then limp and still
     if d < .9: return {"hip_n": (18, .06), "hip_f": (14, .06), "knee_n": (-105, .08), "knee_f": (-98, .08), "neck": (-15, .05),
-                       "sho_n": (100, .02), "sho_f": (120, .02), "elb_n": (30, .02), "elb_f": (20, .02)}
+                       "sho_n": (100, .02), "sho_f": (120, .02), "elb_n": (85, .06), "elb_f": (95, .06)}   # elbows give way: no rigid strut
     if d < 4.0: return {"sho_n": (150, .012), "elb_n": (35, .012), "sho_f": (8, .015), "elb_f": (8, .015)}   # legs: gravity only      # one arm by the head, one along the body
     return {}
 def _simulate():
@@ -540,7 +549,7 @@ def hero_state(t):
         g = lambda Q: ((sh[0] + Q[0] - N[0] - 8) / qs, sh[1] + Q[1] - N[1])
         p[key] = (g(E), g(H))
     p.update(q=q, footL=None, footR=None, hipDrop=0, lean=0, sway=0, kneel=False, look=.5,
-             tilt=-RD.wrap(RD.ang(nek, hed) - RD.ang(pel, nek)) * .9, back=r > 60)
+             tilt=-RD.wrap(RD.ang(nek, hed) - RD.ang(pel, nek)) * .9, back=False)
     if t > T_F0: p["expr"] = "pain" if t < SIM_EV.get("land", T_LAND) + .3 else "sigh"
     return dict(p=p, r=r, tx=tx, ty=ty, head=hed, eye=(hed[0] + 10 * SH, hed[1]), center=((pel[0] + nek[0]) / 2, (pel[1] + nek[1]) / 2), x=pel[0])
 
@@ -569,9 +578,10 @@ def blood_svg(t):
         g = math.sqrt(clamp((t - land) / 9)); R = 40 + 380 * g
         blob = " ".join(f"{cx + R * (1 + .18 * math.sin(k * 2.7 + 1)) * math.cos(a):.1f},{GY + 26 + R * .26 * (1 + .15 * math.cos(k * 1.9)) * math.sin(a):.1f}"
                         for k, a in enumerate([j * math.pi / 9 for j in range(18)]))
-        s += f'<g filter="url(#pix)"><polygon points="{blob}" fill="#3E0610"/><ellipse cx="{cx-R*.3:.1f}" cy="{GY+4:.1f}" rx="{R*.35:.1f}" ry="{R*.05:.1f}" fill="#B04050" opacity=".5"/></g>'
+        s += f'<g filter="url(#poolB)"><polygon points="{blob}" fill="#5A0814"/><ellipse cx="{cx-R*.25:.1f}" cy="{GY+10:.1f}" rx="{R*.4:.1f}" ry="{R*.05:.1f}" fill="#E06070" opacity=".45"/></g>'
     return s
-PIX = ('<filter id="pix" x="0" y="0" width="100%" height="100%"><feFlood x="5" y="5" width="9" height="9"/><feComposite width="18" height="18"/>'
+PIX = ('<filter id="poolB" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>'
+       '<filter id="pix" x="0" y="0" width="100%" height="100%"><feFlood x="5" y="5" width="9" height="9"/><feComposite width="18" height="18"/>'
        '<feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="9"/></filter>')
 
 # ======================= mosaic censor that tracks the wound (hand on the side), then the body + pool after the fall =======================
@@ -678,6 +688,7 @@ def o2_bar(t):
             f'<rect x="0" y="0" width="600" height="34" rx="17" fill="#0A0F1C" stroke="#FFFFFF" stroke-width="3"/><rect x="5" y="5" width="{590*v:.0f}" height="24" rx="12" fill="{col}"/>'
             + _txt(600, -20, f"{v*100:.0f}%", 36, col, "end") + "</g>")
 def puddle(t):
+    return ""
     """the loop seam: a wet-pavement close-up (neon reflections + rain rings). Identical at t = 0 and t = DUR."""
     tm = t % DUR
     if t < .75: o = 1 - e_io((t - .35) / .4); dy = 900 * e_in(clamp((t - .35) / .4))

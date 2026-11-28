@@ -33,7 +33,7 @@ def pluck(f, d=1.2, damp=.996):
     for i in range(n): out[i] = buf[i % p]; buf[i % p] = damp * .5 * (buf[i % p] + buf[(i + 1) % p])
     return out * env(n, .002, .2)
 def mtof(m): return 440 * 2 ** ((m - 69) / 12)
-mus = np.zeros((2, N)); sfx = np.zeros((2, N)); amb = np.zeros((2, N))
+mus = np.zeros((2, N)); sfx = np.zeros((2, N)); amb = np.zeros((2, N)); hits = np.zeros((2, N))   # hits: never ducked
 tb = np.arange(N) / SR
 
 # ---------- music: warm/curious -> tense -> cold -> silence
@@ -81,8 +81,9 @@ for k in range(9):                                        # attacker running in
 put(sfx, S("whoosh_heavy"), T["out"] - .05, .35, -.5)     # whip-pan to the attacker
 put(sfx, S("whoosh_airy"), T["someone"] - .38, .3, .4)    # whip back
 put(sfx, S("cymbal_reverse"), T["stab"] - 1.5, .18)
-put(sfx, lp(S("punch_body"), 2500), T["stab"] - .01, .55)  # impact (muffled, no blade sound)
-put(sfx, lp(S("boom_heavy"), 400), T["stab"], .6)
+put(hits, S("punch_body"), T["stab"] - .06, .7)              # the stab: body impact + sub boom + a short low thud (no blade sound)
+put(hits, lp(S("boom_heavy"), 400), T["stab"] - .04, .7)
+n_ = int(.25 * SR); put(hits, lp(rng.standard_normal(n_), 300) * np.exp(-np.arange(n_) / (.04 * SR)) * 2.5, T["stab"] - .05, .5)
 put(sfx, S("gasp_breath"), T["stab"] + .12, .35, .1)
 # fast breathing (filtered noise breaths) from 'breathing' to 'cold'
 t = T["breathing"]; rate = .62
@@ -95,8 +96,12 @@ put(sfx, np.sin(2 * np.pi * 3900 * tt) * np.minimum(1, tt / 1.5) * np.minimum(1,
 kneel_t = F.SIM_EV.get("kneel", F.T_KNEEL); land_t = F.SIM_EV.get("land", F.T_LAND)
 fall = S("person_fall")
 put(sfx, lp(fall[:int(.5 * SR)], 1500), kneel_t - .02, .4)  # knees hit the pavement
-put(sfx, lp(fall, 2200), land_t - .05, .65)                   # body hits the ground (loudest non-VO before the end)
-put(sfx, lp(S("boom_heavy"), 200), land_t, .35)
+put(hits, lp(fall, 3000), land_t - .05, .75)                  # body hits the ground
+put(hits, lp(S("boom_heavy"), 250), land_t, .45)
+put(hits, lubdub() * 1.6, F.BEATS[-1] - .01, .9)               # the last heartbeat
+n_ = int((F.T_CUT - F.BEATS[-1] - .45) * SR)
+if n_ > 0: put(hits, np.sin(2 * np.pi * 1000 * np.arange(n_) / SR) * np.minimum(1, np.arange(n_) / (.05 * SR)) * .05, F.BEATS[-1] + .45, 1.0)   # flatline, quiet
+put(hits, S("whoosh_heavy"), F.T_CUT + .05, .4)                # loop whip-pan
 # distant siren from 'organs': approaches but never arrives (low-passed, quiet, rising a little)
 si = lp(S("siren_pass"), 1400); put(sfx, si * np.linspace(.3, 1, len(si)), T["organs"] - .3, .09, .2)
 # ---------- street ambience: rain + distant traffic, progressively low-passed (hearing goes)
@@ -120,7 +125,7 @@ duck2 = 1 - .65 * np.clip(e / (np.percentile(e[e > 1e-4], 70) + 1e-9), 0, 1)
 bed = (mus * duck * .32 + sfx * .5 + amb * .5) * duck2
 c0 = int(F.T_CUT * SR); bed[:, c0:] = 0                      # after the last word: only the street comes back (loop seam = start ambience)
 n_ = N - c0; rain_back = amb0[:, :n_] * .5 * np.linspace(0, 1, n_) ** 1.5; bed[:, c0:] += rain_back
-mix = np.vstack([vo, vo]) + bed
+mix = np.vstack([vo, vo]) + bed + hits
 for nm, st in (("stem_vo", np.vstack([vo, vo])), ("stem_music", mus * duck * .32 * duck2), ("stem_sfx", sfx * .5 * duck2), ("stem_amb", amb * .5 * duck2), ("stem_bed", bed)):
     sf.write(f"{HERE}/../out/{nm}.wav", st[:, :int(DUR * SR)].T, SR)
 mix = mix[:, :int(DUR * SR)]; mix = mix / np.max(np.abs(mix)) * .7
