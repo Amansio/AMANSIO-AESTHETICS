@@ -1,0 +1,19 @@
+{
+ "meta":{"title":"What Bleeding Out Feels Like","dur":36.5,"fps":30,"vo":"ESTIMATED 2.6 words/s - replace with measured ElevenLabs word times",
+  "hook":"WHAT BLEEDING OUT FEELS LIKE","cta":"PRESS HARD. CALL FOR HELP.","hero":29.6,"silence":[27.8,29.6]},
+ "lines":[
+  {"t0":0.0,"t1":2.6,"text":"Bleeding out is nothing like the movies.","blood":100,"bpm":70,"read":"it is not what you expect"},
+  {"t0":3.0,"t1":7.4,"text":"First you lose a little. Your heart speeds up. You barely notice.","blood":88,"bpm":95,"read":"early loss is invisible"},
+  {"t0":7.8,"t1":12.2,"text":"Lose a third and your heart is racing. You're desperately thirsty.","blood":67,"bpm":130,"read":"racing heart + thirst"},
+  {"t0":12.6,"t1":19.0,"text":"Your body pulls blood from your hands and feet to protect your brain. So you go cold. Pale. Shaking.","blood":62,"bpm":135,"read":"cold = blood moved to the core"},
+  {"t0":19.4,"t1":24.2,"text":"At forty percent, thoughts slow down. The room gets quiet.","blood":58,"bpm":145,"read":"confusion, lethargy"},
+  {"t0":24.9,"t1":27.6,"text":"Your heart can't keep up.","blood":45,"bpm":60,"read":"heart failing"},
+  {"t0":29.6,"t1":34.4,"text":"That's what bleeding out feels like. Cold. Thirsty. And then, nothing.","blood":0,"bpm":0,"read":"payoff, answers the hook"}
+ ],
+ "bpmKeys":[[0,70],[3,75],[7.8,100],[12.6,130],[19.4,145],[24.9,110],[27.0,60],[28.6,34],[29.6,0]],
+ "bloodKeys":[[0,100],[3,100],[7.4,86],[12.2,67],[19,60],[24.2,52],[27.6,40],[29.6,0]],
+ "actor":[
+  {"t":0,"pose":"standing","expr":"neutral"},{"t":3.0,"pose":"standing","expr":"worried"},
+  {"t":7.8,"pose":"think","expr":"worried"},{"t":12.6,"pose":"sad","expr":"worried"},
+  {"t":19.4,"pose":"slump","expr":"neutral"},{"t":24.9,"pose":"kneel","expr":"neutral"}]
+}
