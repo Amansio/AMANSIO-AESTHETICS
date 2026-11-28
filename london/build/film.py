@@ -379,7 +379,7 @@ def hook(t):
     if o <= 0: return ""
     s = f'<g opacity="{o:.2f}">'
     for i, line in enumerate(("WHAT BLEEDING OUT", "FEELS LIKE")):
-        s += f'<text x="540" y="{250+i*100}" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="86" fill="{"#FFFFFF" if i == 0 else "#FF3B3B"}" stroke="#0A0612" stroke-width="14" stroke-linejoin="round" style="paint-order:stroke">{line}</text>'
+        s += f'<text x="540" y="{430+i*100}" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="86" fill="{"#FFFFFF" if i == 0 else "#FF3B3B"}" stroke="#0A0612" stroke-width="14" stroke-linejoin="round" style="paint-order:stroke">{line}</text>'
     return s + "</g>"
 
 GRAD = ('<radialGradient id="brainGlow"><stop offset="0" stop-color="#1E4A8A" stop-opacity=".55"/><stop offset="1" stop-color="#060A1C" stop-opacity="0"/></radialGradient>'

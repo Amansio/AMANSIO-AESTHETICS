@@ -6,7 +6,9 @@ from PIL import Image, ImageStat
 k, n, fps, sc, out = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4]), sys.argv[5]
 os.makedirs(out, exist_ok=True)
 N = int(round(film.DUR * fps)); r = R(1080, 1920, film.layer_files(), scale=sc); black = None
+TMAX = float(sys.argv[6]) if len(sys.argv) > 6 else 1e9
 for i in range(k, N, n):
+    if i / fps > TMAX: break
     t = i / fps; p = f"{out}/{i:05d}.jpg"
     if False:
         if black is None: Image.new("RGB", (int(1080 * sc), int(1920 * sc))).save(f"{out}/black_{k}.jpg", quality=95); black = f"{out}/black_{k}.jpg"
