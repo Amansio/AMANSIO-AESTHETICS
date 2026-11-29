@@ -36,6 +36,6 @@ python3 sound_mix.py parallax_anim.mp4 final.mp4   # music + SFX, -14 LUFS
 4. No post shader (looks better clean).
 
 ## Renders
-`renders/sheets` (expressions, cast, dolphin), `renders/stills` (worlds), `renders/videos` (animations with sound).
+`renders/sheets` (expressions, cast, dolphin), `renders/stills` (worlds, JPEG), `renders/videos` (720x1280 H.264 animations with sound).
 
 Needs: Python 3, `pip install pillow numpy`, `ffmpeg`. `earshot` only if you want to make new sounds.
